@@ -22,6 +22,11 @@ def main() -> int:
     if not ENTRY.strip():
         print("gate FAIL: entry is only whitespace", file=sys.stderr)
         return 1
+    # A one-line entry must stay one line: any stray newline would break the
+    # format, so refuse to write it rather than ship a malformed entry.
+    if "\n" in ENTRY or "\r" in ENTRY:
+        print("gate FAIL: entry contains a line break (must be a single line)", file=sys.stderr)
+        return 1
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(ENTRY)
